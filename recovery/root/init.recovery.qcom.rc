@@ -1,5 +1,5 @@
 # Copyright (c) 2009-2012, 2014-2015, The Linux Foundation. All rights reserved.
-# Copyright (C) 2024 The OrangeFox Recovery Project
+# Copyright (C) 2024-2026 The OrangeFox Recovery Project
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions are met:
@@ -29,26 +29,67 @@
 import /init.recovery.qcom_decrypt.rc
 import /init.recovery.wifi.rc
 
+on early-init
+    # Firmware sysfs fallback
+    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+
 on init
     start boot-hal-1-2
+    write /sys/class/backlight/panel0-backlight/brightness 200
+    mkdir /tmp/misc 0755 root root
+    symlink /data/misc/keystore /tmp/misc/keystore
 
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
-    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+    # Modem
+    mkdir /firmware
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
+    # Persist (GP TEE)
+    mkdir /mnt/vendor 0755 root root
+    mkdir /mnt/vendor/persist 0755 root root
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist ro
+
+on early-boot
+    chown system system /sys/class/leds/vibrator/vmax_mv
+    chmod 0600 /sys/class/leds/vibrator/vmax_mv
 
 on boot
     setprop sys.usb.config adb
+    setprop vendor.qcom.vibrator.led.mv_min 1600
+    setprop vendor.qcom.vibrator.led.mv_max 3000
+    setprop vendor.qcom.vibrator.led.effect_ms_multiplier 10
+    setprop vendor.qcom.vibrator.led.enable_effects true
+    write /sys/class/leds/vibrator/vmax_mv 3000
+    write /sys/class/leds/vibrator/trigger "transient"
 
 on property:twrp.modules.loaded=true
-    start touch_report
-    # Mount firmware
-    mkdir /firmware
-    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro
-    # Load ADSP firmware for PMIC
-    wait /sys/kernel/boot_adsp/boot
+    # Flashlight
+    mkdir /tmp/flashlight
+    write /tmp/flashlight/max_brightness "1"
+    symlink /sys/devices/virtual/camera/factory_test_flash/rear_flash /tmp/flashlight/brightness
+    # ADSP/PMIC
+    wait /sys/kernel/boot_adsp/boot 5
     write /sys/kernel/boot_adsp/boot 1
-    wait /sys/class/power_supply/battery
+    wait /sys/class/power_supply/battery 5
     start health-hal-2-1
-    start vibratorfeature-hal-service
+    chown system system /sys/class/leds/vibrator/vmax_mv
+    chmod 0600 /sys/class/leds/vibrator/vmax_mv
+    write /sys/class/leds/vibrator/vmax_mv 3000
+    write /sys/class/leds/vibrator/trigger "transient"
+    start vendor.qti.vibrator
+
+# fastbootd charger
+on property:ro.twrp.fastbootd=1
+    wait /sys/kernel/boot_adsp/boot 2
+    write /sys/kernel/boot_adsp/boot 1
+    wait /sys/class/power_supply/battery 2
+    start health-hal-2-1
+    umount /firmware
+
+on property:ro.orangefox.fastbootd=1
+    wait /sys/kernel/boot_adsp/boot 2
+    write /sys/kernel/boot_adsp/boot 1
+    wait /sys/class/power_supply/battery 2
+    start health-hal-2-1
     umount /firmware

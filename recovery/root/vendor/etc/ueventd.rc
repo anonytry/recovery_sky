@@ -30,7 +30,7 @@
 # Firmware directory Path
 # Below macro will be read by uevent and path will
 # be added to search path for firmware loading
-firmware_directories /vendor/firmware_mnt/image/
+firmware_directories /firmware/image/ /vendor/firmware_mnt/image/ /firmware_touch/
 
 subsystem dma_heap
     devname uevent_devpath
@@ -442,9 +442,12 @@ subsystem mem_buf_vm
 /sys/class/graphics/fb0     modes                    0664    system  graphics
 /sys/class/graphics/fb0     mode                     0664    system  graphics
 /sys/class/graphics/fb0     msm_cmd_autorefresh_en   0664    system  graphics
-*/
 
-/sys/devices/platform/soc/ae00000.qcom,mdss_mdp power/control 0664 system graphics
+/sys/bus/platform/devices/a600000.ssusb dynamic_disable 0220 root usb
+/sys/bus/platform/devices/a600000.ssusb mode            0660 system usb
+/sys/bus/platform/drivers/icnss2/18800000.qcom,icnss wpss_boot 0222 system system
+/sys/kernel/cnss                        fs_ready        0222 system system
+/sys/class/backlight/panel0-backlight   brightness      0664 system graphics
 
 #asm330 sensor
 #common sensors files
