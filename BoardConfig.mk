@@ -163,29 +163,44 @@ VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
-# TWRP specific build flags
+# TWRP / OrangeFox specific build flags
 TARGET_RECOVERY_QCOM_RTC_FIX := true
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TW_THEME := portrait_hdpi
+TW_FRAMERATE := 60
 TW_CUSTOM_CPU_TEMP_PATH := "/sys/devices/virtual/thermal/thermal_zone34/temp"
-TW_BRIGHTNESS_PATH := "/sys/devices/platform/soc/ae00000.qcom,mdss_mdp/backlight/panel0-backlight/brightness"
-TW_STATUS_ICONS_ALIGN := center
-TW_CUSTOM_CPU_POS := "50"
-TW_CUSTOM_CLOCK_POS := "600"
-TW_CUSTOM_BATTERY_POS := "800"
-TW_DEFAULT_BRIGHTNESS := 420
+TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
+TW_DEFAULT_BRIGHTNESS := 547
+TW_MAX_BRIGHTNESS := 2047
 TW_QCOM_ATS_OFFSET := 1666528204500
+TW_SCREEN_BLANK_ON_BOOT := true
+TW_BACKUP_EXCLUSIONS := /data/fonts/files
+TW_USE_LEGACY_BATTERY_SERVICES := true
+TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_EXCLUDE_APEX := true
 TW_EXCLUDE_DEFAULT_USB_INIT := true
 TW_EXTRA_LANGUAGES := true
 TW_INCLUDE_CRYPTO := true
+TW_INCLUDE_FBE_METADATA_DECRYPT := true
 TW_NO_EXFAT_FUSE := true
 TW_INCLUDE_NTFS_3G := true
 TW_INCLUDE_RESETPROP := true
+TW_USE_TOOLBOX := true
+TW_INCLUDE_REPACKTOOLS := true
+TW_INCLUDE_FASTBOOTD := true
 TW_USE_SERIALNO_PROPERTY_FOR_DEVICE_ID := true
 TW_OVERRIDE_SYSTEM_PROPS := \
     "ro.build.fingerprint=ro.vendor.build.fingerprint;ro.build.version.incremental"
-TW_NO_SCREEN_BLANK := true
+
+# Haptics
+TW_SUPPORT_INPUT_AIDL_HAPTICS := true
+TW_SUPPORT_INPUT_AIDL_HAPTICS_FIX_OFF := true
+TW_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME := "IVibrator/default"
+
+# Timezone & avatar
+BOARD_RECOVERY_IMAGE_PREPARE += f=$(TARGET_RECOVERY_ROOT_OUT)/twres/pages/settings.xml; if [ -f "$$f" ] && ! grep -q 'IST-5:30' "$$f"; then sed -i 's%<listitem name="{@utcp6}">%<listitem name="India (UTC+5:30)">IST-5:30</listitem><listitem name="{@utcp6}">%' "$$f"; fi;
+BOARD_RECOVERY_IMAGE_PREPARE += if [ -f "$(DEVICE_PATH)/recovery/root/twres/images/Default/About/maintainer.png" ]; then cp -f $(DEVICE_PATH)/recovery/root/twres/images/Default/About/maintainer.png $(TARGET_RECOVERY_ROOT_OUT)/twres/images/Default/About/maintainer.png; fi;
+
 RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hidl.allocator@1.0.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/android.hidl.memory@1.0.so \
@@ -200,18 +215,8 @@ RECOVERY_LIBRARY_SOURCE_FILES += \
 TW_LOAD_VENDOR_MODULES := "adsp_loader_dlkm.ko rproc_qcom_common.ko q6_dlkm.ko qcom_q6v5.ko qcom_q6v5_pas.ko qcom_esoc.ko qcom_sysmon.ko goodix_core.ko goodix_fod.ko goodix_health.ko goodix_3626.ko focaltech_fts.ko focaltech_touch.ko fts_touch_spi.ko aw882xx_dlkm.ko leds-qpnp-vibrator-ldo.ko qcom-hv-haptics.ko qti_battery_charger.ko xiaomi_touch.ko hwmon.ko cnss_prealloc.ko cnss_utils.ko cnss_nl.ko mi_cnss_statistic.ko cnss_plat_ipc_qmi_svc.ko wlan_firmware_service.ko cnss2.ko qca_cld3_qca6490.ko"
 TW_LOAD_VENDOR_MODULES_EXCLUDE_GKI := true
 
-# WLAN (QCA6490) - drivers loaded via TW_LOAD_VENDOR_MODULES above, brought up in
-# init.recovery.wifi.rc. OF_ENABLE_WLAN is also exported in vendorsetup.sh so
-# Soong's libguitwrp picks up -DOF_ENABLE_WLAN.
-OF_ENABLE_WLAN := 1
-
-# WiFi hotspot / SoftAP (QCA6490 is AP-capable). Brings up wpa_supplicant in AP
-# mode + dnsmasq as the DHCP server. Only consumed by the kati recovery module
-# (-DOF_WLAN_AP via orangefox.mk), so no Soong/vendorsetup export is needed.
+# WLAN SoftAP
 OF_WLAN_AP := 1
-
-# (dhcptool/dhcpdbg shipping + symlink now handled globally in
-# bootable/recovery/orangefox.mk under the OF_ENABLE_WLAN block.)
 
 # TWRP Debug Flags
 #TWRP_EVENT_LOGGING := true

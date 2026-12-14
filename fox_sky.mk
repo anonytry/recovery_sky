@@ -4,13 +4,10 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Hardware platform (SM4450 "parrot"). Needed before device.mk is evaluated.
+# Platform
 PRODUCT_PLATFORM := parrot
 
-# Inherit the official TWRP/OFOX vendor common config
 $(call inherit-product, vendor/twrp/config/common.mk)
-
-# Inherit from the sky device
 $(call inherit-product, device/xiaomi/sky/device.mk)
 
 PRODUCT_DEVICE := sky
@@ -19,3 +16,64 @@ PRODUCT_BRAND := Redmi
 PRODUCT_MODEL := sky
 PRODUCT_MANUFACTURER := xiaomi
 PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
+
+DEVICE_RESOLUTION := 1080x2460
+
+# Fingerprint
+BUILD_FINGERPRINT := Xiaomi/sky/missi:15/AQ3A.240912.001/OS2.0.210.0.VMWMIXM:user/release-keys
+
+# Display
+OF_SCREEN_H := 2460
+OF_STATUS_H := 100
+OF_HIDE_NOTCH := 1
+OF_STATUS_INDENT_LEFT := 56
+OF_STATUS_INDENT_RIGHT := 48
+OF_ALLOW_DISABLE_NAVBAR := 0
+OF_USE_GREEN_LED := 0
+OF_CLOCK_POS := 1
+OF_USE_LOCKSCREEN_BUTTON := 1
+
+# Quick backup
+OF_QUICK_BACKUP_LIST := /boot;/data;
+OF_ENABLE_LPTOOLS := 1
+OF_NO_TREBLE_COMPATIBILITY_CHECK := 1
+
+# Flashlight
+OF_FL_PATH1 := /tmp/flashlight
+
+# Timezone
+OF_DEFAULT_TIMEZONE := IST-5:30
+
+# UI
+OF_OPTIONS_LIST_NUM := 9
+
+# A/B
+OF_AB_DEVICE_WITH_RECOVERY_PARTITION := 1
+
+# Data
+OF_UNBIND_SDCARD_F2FS := 1
+OF_WIPE_METADATA_AFTER_DATAFORMAT := 1
+OF_LOOP_DEVICE_ERRORS_TO_LOG := 1
+
+# Compression & tools
+OF_USE_LZ4_COMPRESSION := 1
+OF_FORCE_PREBUILT_KERNEL := 1
+OF_ENABLE_ALL_PARTITION_TOOLS := 1
+OF_ENABLE_FRP_ADDON := 1
+OF_USE_DMCTL := 1
+OF_FORCE_CASEFOLDING := 1
+OF_VIBRATION_DEFAULTS := 20,20,160
+
+# Security
+OF_BLOCK_OPERATIONS_AFTER_ROM_FLASH := 1
+OF_NO_REFLASH_CURRENT_ORANGEFOX := 1
+OF_ADVANCED_SECURITY := 1
+OF_UNMOUNT_SDCARDS_BEFORE_REBOOT := 1
+
+# Logs
+ifeq ($(FOX_BUILD_TYPE),Stable)
+    OF_DONT_KEEP_LOG_HISTORY := 1
+endif
+
+# WLAN
+OF_ENABLE_WLAN := 1

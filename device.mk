@@ -133,6 +133,20 @@ BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 # Enable Fuse Passthrough
 PRODUCT_PROPERTY_OVERRIDES += persist.sys.fuse.passthrough.enable=true
 
+# TWRP/OFOX common extras
+TW_DEFAULT_LANGUAGE := en
+TW_USE_TOOLBOX := true
+TW_INCLUDE_NTFS_3G := true
+TW_INCLUDE_REPACKTOOLS := true
+TW_INCLUDE_LIBRESETPROP := true
+TW_EXTRA_LANGUAGES := true
+TW_EXCLUDE_APEX := true
+TW_INCLUDE_FASTBOOTD := true
+
+# APEX & Virtual A/B
+$(call inherit-product, $(SRC_TARGET_DIR)/product/updatable_apex.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
+
 TARGET_RECOVERY_DEVICE_DIRS :=
 
 PRODUCT_COPY_FILES += \
