@@ -8,9 +8,22 @@ ro.crypto.allow_encrypt_override=true
 ro.crypto.dm_default_key.options_format.version=2
 ro.crypto.volume.filenames_mode=aes-256-cts
 ro.crypto.volume.metadata.method=dm-default-key
+ro.hardware.keystore_desede=true
+vendor.keymint.retry_timer=5
 
 # Gatekeeper
 vendor.gatekeeper.disable_spu=true
 
 # USB Config
+sys.usb.mtp.batchcancel=1
 vendor.usb.use_ffs_mtp=1
+
+# Vibrator
+vendor.qcom.vibrator.led.enable_effects=true
+vendor.qcom.vibrator.led.effect_ms_multiplier=10
+vendor.qcom.vibrator.led.mv_min=1600
+vendor.qcom.vibrator.led.mv_max=3000
+
+# WLAN
+ro.hardware.wlan.chip=wcn3950/wcn3988
+ro.hardware.wlan.vendor=qcom
