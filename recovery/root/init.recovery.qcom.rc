@@ -64,6 +64,7 @@ on boot
     write /sys/class/leds/vibrator/trigger "transient"
 
 on property:twrp.modules.loaded=true
+    exec u:r:recovery:s0 -- /system/bin/reload_touch.sh
     # Flashlight
     mkdir /tmp/flashlight
     write /tmp/flashlight/max_brightness "1"
