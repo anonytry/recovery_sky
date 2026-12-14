@@ -23,6 +23,9 @@
 # product configuration (apps).
 #
 
+DEVICE_PATH := device/xiaomi/sky
+PRODUCT_PLATFORM ?= parrot
+
 # Inherit from common AOSP config
 $(call inherit-product, $(SRC_TARGET_DIR)/product/base.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
@@ -106,7 +109,7 @@ PRODUCT_PACKAGES += \
 
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
-    $(COMMON_PATH)
+    $(DEVICE_PATH)
 
 #namespace definition for librecovery_updater
 #differentiate legacy 'sg' or 'bsg' framework
@@ -117,7 +120,7 @@ SOONG_CONFIG_ufsbsg_ufsframework := bsg
 
 # OEM otacerts
 PRODUCT_EXTRA_RECOVERY_KEYS += \
-    $(COMMON_PATH)/security/otacert
+    $(DEVICE_PATH)/security/otacert
 
 
 # System AVB
@@ -130,4 +133,7 @@ BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
 # Enable Fuse Passthrough
 PRODUCT_PROPERTY_OVERRIDES += persist.sys.fuse.passthrough.enable=true
 
-TARGET_RECOVERY_DEVICE_DIRS += $(COMMON_PATH)/twrp
+TARGET_RECOVERY_DEVICE_DIRS :=
+
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(DEVICE_PATH)/recovery/root/,$(TARGET_COPY_OUT_RECOVERY)/root/)
